@@ -3,6 +3,6 @@
  * service_role / secret key는 절대 넣으면 안 됩니다.
  */
 window.JD_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  SUPABASE_URL: "https://wmijsnyqrzskksintuoe.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_QJQmRcWvClg5PN_ZhiO8Qg_OjPSWveM"
 };
