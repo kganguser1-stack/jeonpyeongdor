@@ -6,15 +6,20 @@
   <meta name="theme-color" content="#f4f2ed">
   <meta name="description" content="JEONPYEONG D'OR — 전자과 연말 시상식">
   <title>전평도르 2026 | JEONPYEONG D'OR</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div class="utility-bar">
+    <div class="utility-inner"><span>전자과 연말 시상식</span><span>2026 SEASON <i></i> 제1회 전평도르</span></div>
+  </div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="전평도르 홈">
       <span class="brand-mark">JD</span>
@@ -28,7 +33,6 @@
       <a href="#voting" data-route="voting" class="nav-link">투표하기</a>
       <a href="#ranking" data-route="ranking" class="nav-link">투표 결과</a>
       <a href="#history" data-route="history" class="nav-link">역대 수상</a>
-      <a href="#admin" data-route="admin" class="nav-link admin-nav-link">관리자</a>
     </nav>
     <div class="header-actions" id="headerActions">
       <button class="text-button" id="openAuth">로그인</button>
@@ -50,18 +54,11 @@
     <form method="dialog" class="modal-top"><div><span class="eyebrow">MEMBER ACCESS</span><h2>회원 계정</h2></div><button class="icon-button" aria-label="닫기">×</button></form>
     <div class="modal-tabs"><button class="modal-tab active" data-auth-tab="login">로그인</button><button class="modal-tab" data-auth-tab="signup">회원가입</button></div>
     <form id="authForm" class="form-stack">
-      <label id="nameField" class="hidden">이름<input name="fullName" autocomplete="name" maxlength="40" placeholder="이름"></label>
-      <label id="nicknameField" class="hidden">닉네임<input name="nickname" autocomplete="nickname" maxlength="30" placeholder="사이트에서 사용할 닉네임"></label>
+      <label id="nameField" class="hidden">이름<input name="fullName" autocomplete="name" placeholder="이름"></label>
       <label>이메일<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
       <label>비밀번호<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8자 이상"></label>
       <button class="button button-dark button-wide" id="authSubmit" type="submit">로그인</button>
-      <button class="auth-reset" id="passwordReset" type="button">비밀번호를 잊으셨나요?</button>
       <p class="form-help" id="authHelp">로그인 후 각 부문에 한 번씩 투표할 수 있습니다.</p>
-    </form>
-    <form id="recoveryForm" class="form-stack hidden">
-      <label>새 비밀번호<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="새 비밀번호 8자 이상"></label>
-      <label>새 비밀번호 확인<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="새 비밀번호 다시 입력"></label>
-      <button class="button button-dark button-wide" type="submit">비밀번호 변경</button>
     </form>
   </dialog>
 
