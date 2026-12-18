@@ -32,7 +32,7 @@
 
   const state = {
     route: 'home', user: null, isAdmin: false, awards: [], nominees: [], votes: [], winners: [],
-    results: {}, selectedAward: null, nomineeFilter: 'all', authMode: 'login', editingNominee: null,
+    results: {}, selectedAward: null, nomineeFilter: 'all', authMode: 'login', recoveryMode: false, editingNominee: null, members: [], totalVotes: 0,
     client: null, configured: false, loading: false
   };
 
@@ -70,8 +70,9 @@
       const { data: { session } } = await state.client.auth.getSession();
       state.user = session?.user || null;
       await refreshData();
-      state.client.auth.onAuthStateChange(async (_event, sessionNow) => {
+      state.client.auth.onAuthStateChange(async (event, sessionNow) => {
         state.user = sessionNow?.user || null;
+        if (event === 'PASSWORD_RECOVERY') { state.recoveryMode = true; openPasswordRecovery(); }
         await refreshData();
         render();
       });
@@ -101,6 +102,16 @@
     if (!votesRes.error) state.votes = votesRes.data || [];
     if (!winnersRes.error) state.winners = winnersRes.data || [];
     state.isAdmin = adminRes.data === true;
+    if (state.isAdmin) {
+      const [membersRes, voteCountRes] = await Promise.all([
+        c.from('profiles').select('id, full_name, nickname, created_at').order('created_at', { ascending: false }).limit(200),
+        c.from('votes').select('id', { count: 'exact', head: true })
+      ]);
+      state.members = membersRes.error ? [] : (membersRes.data || []);
+      state.totalVotes = voteCountRes.error ? 0 : (voteCountRes.count || 0);
+    } else {
+      state.members = []; state.totalVotes = 0;
+    }
     if (!state.selectedAward || !currentAwards().some(a => a.id === state.selectedAward)) state.selectedAward = currentAwards()[0]?.id || null;
   }
 
@@ -124,6 +135,7 @@
         return;
       }
       if (event.target.closest('#openAuth')) { openAuth('login'); return; }
+      if (event.target.closest('#passwordReset')) { await sendPasswordReset(); return; }
       if (event.target.closest('#headerVote')) { navigate('voting'); return; }
       if (event.target.closest('#logoutButton')) {
         if (state.client) { await state.client.auth.signOut(); notify('로그아웃되었습니다.'); }
@@ -152,6 +164,7 @@
 
     document.addEventListener('submit', async event => {
       if (event.target.id === 'authForm') { event.preventDefault(); await submitAuth(event.target); }
+      if (event.target.id === 'recoveryForm') { event.preventDefault(); await updateRecoveredPassword(event.target); }
       if (event.target.id === 'nomineeForm') { event.preventDefault(); await saveNominee(event.target); }
       if (event.target.id === 'winnerForm') { event.preventDefault(); await saveWinner(event.target); }
     });
@@ -269,7 +282,7 @@
     if (!state.isAdmin) return `${pageHero('SELECTION COMMITTEE','관리자','관리자 전용 페이지입니다.')}<section class="section"><div class="container"><div class="empty-state"><strong>관리자 권한이 없습니다.</strong><p>전평도르 선정위원회 관리자에게 권한을 요청하세요.</p></div></div></section>`;
     const nominee = state.editingNominee;
     const awardOptions = currentAwards().map(a=>`<option value="${a.id}" ${nominee?.award_id===a.id?'selected':''}>${esc(a.name_ko)}</option>`).join('');
-    return `${pageHero('SELECTION COMMITTEE','관리자','후보자와 시상 부문, 투표 및 수상 기록을 관리합니다.')}<section class="section"><div class="container"><div class="admin-metrics"><div class="metric"><strong>${state.user? 'ONLINE':'—'}</strong><span>ADMIN SESSION</span></div><div class="metric"><strong>${currentAwards().length}</strong><span>AWARD CATEGORIES</span></div><div class="metric"><strong>${state.nominees.length}</strong><span>REGISTERED NOMINEES</span></div></div><div class="admin-grid"><section class="panel"><h3>후보자 ${nominee?'수정':'등록'}</h3><form id="nomineeForm" class="admin-form"><input type="hidden" name="nomineeId" value="${nominee?.id||''}"><label>시상 부문<select name="awardId" required>${awardOptions}</select></label><div class="two-col"><label>후보자 이름<input name="name" required maxlength="60" value="${esc(nominee?.name||'')}" placeholder="이름 또는 별명"></label><label>별칭 (선택)<input name="alias" maxlength="60" value="${esc(nominee?.alias||'')}" placeholder="별칭"></label></div><label>후보 소개<textarea name="description" maxlength="500" placeholder="후보 선정 사유 또는 소개">${esc(nominee?.description||'')}</textarea></label><label>프로필 사진<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="modal-actions"><button class="button button-gold" type="submit">${nominee?'수정 저장':'후보자 등록'}</button>${nominee?'<button class="button button-outline" type="button" id="cancelNomineeEdit">취소</button>':''}</div><p class="form-help">사진은 후보자의 동의를 받은 이미지를 사용하세요. 사진 파일은 Supabase Storage에 업로드됩니다.</p></form></section><section class="panel"><h3>투표 및 결과 설정</h3><div>${currentAwards().map(a=>`<div class="admin-award-row"><div><strong>${esc(a.name_ko)}</strong><small>${nomineesFor(a.id).length} nominees</small></div><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="voting_enabled" ${a.voting_enabled?'checked':''}> 투표</label><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="results_public" ${a.results_public?'checked':''}> 결과</label></div>`).join('')}</div></section></div><section class="panel" style="margin-top:16px"><h3>등록된 후보자 관리</h3>${state.nominees.length?state.nominees.map(n=>`<div class="admin-candidate-row"><div><strong>${esc(n.name)}</strong><span>${esc(awardById(n.award_id)?.name_ko||'')} · ${n.is_active===false?'비공개':'공개'}</span></div><div class="tiny-actions"><button data-edit-nominee="${n.id}">수정</button>${n.is_active===false?'':`<button data-deactivate-nominee="${n.id}">비공개</button>`}</div></div>`).join(''):'<p style="font-size:11px;color:#8e887d">등록된 후보자가 없습니다.</p>'}</section><section class="panel" style="margin-top:16px"><h3>최종 수상자 등록</h3><form id="winnerForm" class="admin-form"><div class="admin-form two-col"><label>시즌<input name="season" type="number" min="2020" max="2100" value="2026" required></label><label>시상 부문<select name="awardId" required>${awardOptions}</select></label></div><label>수상자<select name="nomineeId" required><option value="">후보자 선택</option>${state.nominees.filter(n=>n.is_active!==false).map(n=>`<option value="${n.id}">${esc(awardById(n.award_id)?.name_ko||'')} · ${esc(n.name)}</option>`).join('')}</select></label><label>수상 기록 메모 (선택)<input name="note" maxlength="300" placeholder="수상 사유 또는 기록"></label><button class="button button-gold" type="submit">수상자 발표 등록</button><p class="form-help">같은 시즌·부문에 이미 수상자가 있으면 새 기록으로 교체됩니다.</p></form></section><div class="disclaimer">투표 관리자는 결과를 공개하기 전 후보자·투표 집계 상태를 확인하세요. 투표 기록은 중복 방지를 위해 일반 사용자 화면에서 직접 수정할 수 없습니다.</div></div></section>`;
+    return `${pageHero('SELECTION COMMITTEE','관리자','후보자와 시상 부문, 투표 및 수상 기록을 관리합니다.')}<section class="section"><div class="container"><div class="admin-metrics"><div class="metric"><strong>${state.user? 'ONLINE':'—'}</strong><span>ADMIN SESSION</span></div><div class="metric"><strong>${currentAwards().length}</strong><span>AWARD CATEGORIES</span></div><div class="metric"><strong>${state.nominees.length}</strong><span>REGISTERED NOMINEES</span></div><div class="metric"><strong>${state.members.length}</strong><span>MEMBERS</span></div><div class="metric"><strong>${state.totalVotes}</strong><span>VOTES RECEIVED</span></div></div><div class="admin-grid"><section class="panel"><h3>후보자 ${nominee?'수정':'등록'}</h3><form id="nomineeForm" class="admin-form"><input type="hidden" name="nomineeId" value="${nominee?.id||''}"><label>시상 부문<select name="awardId" required>${awardOptions}</select></label><div class="two-col"><label>후보자 이름<input name="name" required maxlength="60" value="${esc(nominee?.name||'')}" placeholder="이름 또는 별명"></label><label>별칭 (선택)<input name="alias" maxlength="60" value="${esc(nominee?.alias||'')}" placeholder="별칭"></label></div><label>후보 소개<textarea name="description" maxlength="500" placeholder="후보 선정 사유 또는 소개">${esc(nominee?.description||'')}</textarea></label><label>프로필 사진<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="modal-actions"><button class="button button-gold" type="submit">${nominee?'수정 저장':'후보자 등록'}</button>${nominee?'<button class="button button-outline" type="button" id="cancelNomineeEdit">취소</button>':''}</div><p class="form-help">사진은 후보자의 동의를 받은 이미지를 사용하세요. 사진 파일은 Supabase Storage에 업로드됩니다.</p></form></section><section class="panel"><h3>투표 및 결과 설정</h3><div>${currentAwards().map(a=>`<div class="admin-award-row"><div><strong>${esc(a.name_ko)}</strong><small>${nomineesFor(a.id).length} nominees</small></div><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="voting_enabled" ${a.voting_enabled?'checked':''}> 투표</label><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="results_public" ${a.results_public?'checked':''}> 결과</label></div>`).join('')}</div></section></div><section class="panel" style="margin-top:16px"><h3>등록된 후보자 관리</h3>${state.nominees.length?state.nominees.map(n=>`<div class="admin-candidate-row"><div><strong>${esc(n.name)}</strong><span>${esc(awardById(n.award_id)?.name_ko||'')} · ${n.is_active===false?'비공개':'공개'}</span></div><div class="tiny-actions"><button data-edit-nominee="${n.id}">수정</button>${n.is_active===false?'':`<button data-deactivate-nominee="${n.id}">비공개</button>`}</div></div>`).join(''):'<p style="font-size:11px;color:#8e887d">등록된 후보자가 없습니다.</p>'}</section><section class="panel" style="margin-top:16px"><h3>최종 수상자 등록</h3><form id="winnerForm" class="admin-form"><div class="admin-form two-col"><label>시즌<input name="season" type="number" min="2020" max="2100" value="2026" required></label><label>시상 부문<select name="awardId" required>${awardOptions}</select></label></div><label>수상자<select name="nomineeId" required><option value="">후보자 선택</option>${state.nominees.filter(n=>n.is_active!==false).map(n=>`<option value="${n.id}">${esc(awardById(n.award_id)?.name_ko||'')} · ${esc(n.name)}</option>`).join('')}</select></label><label>수상 기록 메모 (선택)<input name="note" maxlength="300" placeholder="수상 사유 또는 기록"></label><button class="button button-gold" type="submit">수상자 발표 등록</button><p class="form-help">같은 시즌·부문에 이미 수상자가 있으면 새 기록으로 교체됩니다.</p></form></section><section class="panel" style="margin-top:16px"><h3>가입 회원</h3><p class="form-help">최근 가입한 회원 최대 200명입니다. 비밀번호와 인증 정보는 보안상 표시하지 않습니다.</p>${state.members.length?`<div class="admin-member-list">${state.members.map(m=>`<div class="admin-member-row"><div><strong>${esc(m.nickname || m.full_name || '이름 미등록')}</strong><span>${esc(m.full_name || '')}</span></div><small>${new Date(m.created_at).toLocaleDateString('ko-KR')}</small></div>`).join('')}</div>`:'<p class="form-help">표시할 회원이 없습니다.</p>'}</section><div class="disclaimer">투표 관리자는 결과를 공개하기 전 후보자·투표 집계 상태를 확인하세요. 투표 기록은 중복 방지를 위해 일반 사용자 화면에서 직접 수정할 수 없습니다.</div></div></section>`;
   }
 
   function openAuth(mode = 'login') {
@@ -282,6 +295,9 @@
     state.authMode = mode;
     $$('#authDialog [data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===mode));
     $('#nameField').classList.toggle('hidden', mode !== 'signup');
+    $('#nicknameField').classList.toggle('hidden', mode !== 'signup');
+    $('#passwordReset').classList.toggle('hidden', mode !== 'login');
+    $('#authForm').classList.remove('hidden'); $('#recoveryForm').classList.add('hidden');
     $('#authSubmit').textContent = mode === 'signup' ? '회원가입' : '로그인';
     $('#authHelp').textContent = mode === 'signup' ? '가입 후 이메일 인증을 완료하면 투표에 참여할 수 있습니다.' : '계정으로 로그인한 뒤 부문별 투표에 참여할 수 있습니다.';
     const pass = $('#authForm [name="password"]');
@@ -298,10 +314,11 @@
     try {
       if (state.authMode === 'signup') {
         const fullName = String(fd.get('fullName')||'').trim();
+        const nickname = String(fd.get('nickname')||'').trim() || fullName;
         if (!fullName) throw new Error('이름을 입력하세요.');
         const { data, error } = await state.client.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName, nickname: fullName }, emailRedirectTo: location.origin + location.pathname }
+          options: { data: { full_name: fullName, nickname }, emailRedirectTo: location.origin + location.pathname }
         });
         if (error) throw error;
         if (data.session) { $('#authDialog').close(); notify('회원가입 및 로그인이 완료되었습니다.'); }
@@ -313,6 +330,46 @@
       }
     } catch (error) { notify(error.message || '인증 처리 중 오류가 발생했습니다.', true); }
     finally { submit.disabled = false; }
+  }
+
+  function openPasswordRecovery() {
+    const dialog = $('#authDialog');
+    $('#authForm').classList.add('hidden');
+    $('#authDialog .modal-tabs').classList.add('hidden');
+    $('#authDialog .modal-top h2').textContent = '새 비밀번호 설정';
+    $('#recoveryForm').classList.remove('hidden');
+    if (!dialog.open) dialog.showModal();
+  }
+
+  async function updateRecoveredPassword(form) {
+    const fd = new FormData(form);
+    const password = String(fd.get('newPassword') || '');
+    const confirmPassword = String(fd.get('confirmPassword') || '');
+    if (password.length < 8) { notify('비밀번호는 8자 이상이어야 합니다.', true); return; }
+    if (password !== confirmPassword) { notify('비밀번호 확인이 일치하지 않습니다.', true); return; }
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const { error } = await state.client.auth.updateUser({ password });
+    button.disabled = false;
+    if (error) { notify(error.message || '비밀번호 변경에 실패했습니다.', true); return; }
+    state.recoveryMode = false;
+    $('#authDialog').close();
+    $('#recoveryForm').reset();
+    $('#authDialog .modal-tabs').classList.remove('hidden');
+    $('#authDialog .modal-top h2').textContent = '회원 계정';
+    $('#authForm').classList.remove('hidden'); $('#recoveryForm').classList.add('hidden');
+    notify('비밀번호가 변경되었습니다.');
+  }
+
+  async function sendPasswordReset() {
+    if (!state.client) return;
+    const email = String($('#authForm [name="email"]').value || '').trim();
+    if (!email) { notify('비밀번호 재설정 메일을 받을 이메일을 먼저 입력하세요.', true); return; }
+    const { error } = await state.client.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+    if (error) { notify(error.message || '재설정 메일 발송에 실패했습니다.', true); return; }
+    notify('비밀번호 재설정 메일을 보냈습니다. 이메일을 확인하세요.');
   }
 
   function openVoteConfirm(awardId, nomineeId) {
