@@ -82,6 +82,8 @@
     const hash = location.hash.replace('#', '');
     if (['home','awards','nominees','voting','ranking','history','about','admin'].includes(hash)) state.route = hash;
     render();
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
     if (!state.configured) notify('미리보기 모드입니다. Supabase 설정을 완료하면 회원가입·후보자·투표 기능이 활성화됩니다.');
   }
 
@@ -200,6 +202,23 @@
     return `<article class="award-card"><div class="award-card-top"><span class="award-number">${String(index+1).padStart(2,'0')}</span><span class="award-group">${groupNames[award.category_group] || '시상 부문'}</span></div><h3>${esc(award.name_ko)}</h3><div class="award-card-bottom"><span>${esc(award.name_en || '')}</span><span class="candidate-count">후보 ${nomineesFor(award.id).length}명</span></div></article>`;
   }
 
+  function updateCountdown() {
+    const target = new Date('2026-12-28T00:00:00+09:00').getTime();
+    const remaining = Math.max(0, target - Date.now());
+    const values = {
+      days: Math.floor(remaining / 86400000),
+      hours: Math.floor((remaining % 86400000) / 3600000),
+      minutes: Math.floor((remaining % 3600000) / 60000),
+      seconds: Math.floor((remaining % 60000) / 1000)
+    };
+    Object.entries(values).forEach(([unit, value]) => {
+      const node = document.querySelector(`[data-countdown="${unit}"]`);
+      if (node) node.textContent = String(value).padStart(2, '0');
+    });
+    const heading = document.querySelector('.countdown-heading span:first-child');
+    if (heading && remaining === 0) heading.textContent = 'THE CEREMONY IS TODAY';
+  }
+
   function renderHome() {
     const awards = currentAwards().filter(a => a.is_active !== false);
     return `
@@ -216,6 +235,18 @@
             <div class="poster-top"><span>THE ANNUAL AWARDS</span><span>VOL. 01 / 2026</span></div>
             <div class="poster-seal"><span>J</span><i>✳</i><span>D</span></div>
             <div class="poster-title">JEON<br>PYEONG<br><em>D'OR</em></div>
+            <div class="poster-countdown" aria-label="전평도르 시상식까지 남은 시간">
+              <div class="countdown-heading"><span>THE CEREMONY BEGINS IN</span><span>28 DEC 2026</span></div>
+              <div class="countdown-units">
+                <div><strong data-countdown="days">09</strong><span>DAYS</span></div>
+                <b>:</b>
+                <div><strong data-countdown="hours">00</strong><span>HOURS</span></div>
+                <b>:</b>
+                <div><strong data-countdown="minutes">00</strong><span>MINUTES</span></div>
+                <b>:</b>
+                <div><strong data-countdown="seconds">00</strong><span>SECONDS</span></div>
+              </div>
+            </div>
             <div class="poster-bottom"><span>ELECTRONICS DEPARTMENT</span><span>2026</span></div>
           </aside>
         </div>
