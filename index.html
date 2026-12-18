@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ed">
+  <meta name="description" content="JEONPYEONG D'OR — 전자과 연말 시상식">
+  <title>전평도르 2026 | JEONPYEONG D'OR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="전평도르 홈">
+      <span class="brand-mark">JD</span>
+      <span class="brand-copy"><strong>전평도르</strong><small>JEONPYEONG D'OR · 2026</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#home" data-route="home" class="nav-link active">홈</a>
+      <a href="#awards" data-route="awards" class="nav-link">시상 부문</a>
+      <a href="#nominees" data-route="nominees" class="nav-link">후보자</a>
+      <a href="#voting" data-route="voting" class="nav-link">투표하기</a>
+      <a href="#ranking" data-route="ranking" class="nav-link">투표 결과</a>
+      <a href="#history" data-route="history" class="nav-link">역대 수상</a>
+    </nav>
+    <div class="header-actions" id="headerActions">
+      <button class="text-button" id="openAuth">로그인</button>
+      <button class="button button-dark button-small" id="headerVote">투표하기</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice hidden" role="status"></div>
+  <main id="appMain" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-mark">JD</span><div><strong>전평도르</strong><small>JEONPYEONG D'OR · 2026</small></div></div>
+      <div class="footer-copy"><span>주최 · 전평도르 선정위원회</span><span>© 2026 JEONPYEONG D'OR</span></div>
+    </div>
+  </footer>
+
+  <dialog id="authDialog" class="modal">
+    <form method="dialog" class="modal-top"><div><span class="eyebrow">MEMBER ACCESS</span><h2>회원 계정</h2></div><button class="icon-button" aria-label="닫기">×</button></form>
+    <div class="modal-tabs"><button class="modal-tab active" data-auth-tab="login">로그인</button><button class="modal-tab" data-auth-tab="signup">회원가입</button></div>
+    <form id="authForm" class="form-stack">
+      <label id="nameField" class="hidden">이름<input name="fullName" autocomplete="name" placeholder="이름"></label>
+      <label>이메일<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+      <label>비밀번호<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="8자 이상"></label>
+      <button class="button button-dark button-wide" id="authSubmit" type="submit">로그인</button>
+      <p class="form-help" id="authHelp">로그인 후 각 부문에 한 번씩 투표할 수 있습니다.</p>
+    </form>
+  </dialog>
+
+  <dialog id="voteDialog" class="modal vote-modal">
+    <form method="dialog" class="modal-top"><div><span class="eyebrow">VOTE CONFIRMATION</span><h2>투표 확인</h2></div><button class="icon-button" aria-label="닫기">×</button></form>
+    <div id="voteConfirmContent"></div>
+  </dialog>
+</body>
+</html>
