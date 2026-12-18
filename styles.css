@@ -458,3 +458,7 @@ main { min-height: 66vh; }
 .admin-member-row strong{font-size:12px;font-weight:700;color:var(--ink)}
 .admin-member-row span,.admin-member-row small{font-size:10px;color:var(--muted)}
 .admin-member-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 관리자 페이지 링크: 로그인 전에도 진입 경로를 보여주되, 실제 권한은 Supabase에서 검사 */
+.admin-nav-link { color: #8a7045 !important; }
+.admin-nav-link.active { color: var(--ink) !important; text-decoration: underline; text-underline-offset: 5px; }
