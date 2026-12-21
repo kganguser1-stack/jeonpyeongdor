@@ -36,9 +36,30 @@
     client: null, configured: false, loading: false
   };
 
+  const awardDescriptions = {
+    'mother-less': '독특한 말과 행동으로 주변에 오래 기억될 장면을 남긴 인물을 위한 부문입니다. 한 해 동안 보여준 존재감과 memorable한 순간을 돌아봅니다.',
+    'best-gay': '친구들 사이에서 가장 강렬한 캐릭터와 자신만의 개성을 보여준 인물을 선정하는 부문입니다. 특정 정체성이나 성적 지향과는 무관하며, 유쾌한 캐릭터성을 기준으로 합니다.',
+    'top3-goa': '실력과 활약, 꾸준함까지 종합해 올해 전자과의 GOAT 후보로 꼽힐 만한 인물을 기리는 부문입니다. 한 해 동안의 인상적인 플레이와 성과를 돌아봅니다.',
+    'poty': '올해를 가장 잘 담아낸 사진 한 장을 선정하는 부문입니다. 순간 포착, 구도, 표현력과 사진에 담긴 이야기를 종합해 평가합니다.',
+    'bad-award': '올해 유난히 황당하거나 어이없는 순간을 만들어 모두의 기억에 남은 인물을 위한 특별 부문입니다. 악의적인 비난이 아닌 웃고 넘길 수 있는 에피소드를 대상으로 합니다.',
+    'quit-game': '게임에서 기억에 남는 실수와 아쉬운 플레이를 보여준 인물을 위한 부문입니다. 결과보다 재미있는 장면과 웃음을 남긴 순간에 주목합니다.',
+    'boji': '말솜씨와 순발력, 상황을 꿰뚫는 한마디로 존재감을 보여준 인물을 선정합니다. 재치 있는 표현과 설득력, memorable한 발언을 기준으로 합니다.',
+    'black-cow': '주변 사람이나 팀을 위해 아낌없이 응원하고 챙겨준 인물을 위한 부문입니다. 넉넉한 마음과 남다른 지원으로 기억에 남은 순간을 기립니다.',
+    'bmw': '한 해 동안 예상 밖의 행보와 독특한 장면으로 화제의 중심에 선 인물을 위한 부문입니다. 자신만의 방식으로 강렬한 인상을 남겼는지를 돌아봅니다.',
+    'culture-visionary': '새로운 유행과 놀이, 분위기를 만들며 전자과의 문화를 이끈 인물을 기리는 부문입니다. 주변에 신선한 영향을 주고 함께 즐길 거리를 만든 활약을 평가합니다.',
+    'awardless': '여러 부문에서 후보로 거론되거나 존재감을 보였지만 끝내 수상과 인연이 닿지 않은 인물을 위한 부문입니다. 아쉬움마저 올해의 이야기로 남깁니다.',
+    'best-couple': '함께할 때 가장 좋은 호흡과 케미를 보여준 두 사람을 선정하는 부문입니다. 우정과 팀워크, 자연스러운 호흡으로 기억에 남은 조합을 기립니다.',
+    'best-shooting': '사진이나 영상, 게임 등 자신이 활동한 분야에서 인상적인 한 장면을 만들어낸 인물을 위한 부문입니다. 타이밍과 정확도, 결과물의 임팩트를 기준으로 합니다.',
+    'falling-down': '올해 가장 극적이거나 예상 밖이었던 추락과 반전의 순간을 남긴 인물을 위한 부문입니다. 누구나 웃으며 돌아볼 수 있는 가벼운 에피소드와 회복 과정에 초점을 둡니다.',
+    'license-master': '자격증 취득과 시험 준비에 꾸준히 도전해 성과를 보여준 인물을 기리는 부문입니다. 노력과 끈기, 실제 취득 실적을 바탕으로 선정합니다.',
+    'manhera': '감정 표현과 리액션이 풍부하고 매 순간 드라마를 만들어낸 인물을 위한 유쾌한 부문입니다. 실제 정신건강 상태를 평가하거나 지칭하는 의미는 아닙니다.',
+    'best-sister': '주변 사람들을 살뜰히 챙기고 따뜻한 분위기를 만드는 데 기여한 인물을 선정하는 부문입니다. 배려와 친근함, 공동체에 보여준 긍정적인 영향을 기립니다.',
+    'grand-prize': '2026년 전평도르를 대표하는 최고의 영예입니다. 한 해 동안의 활약과 영향력, 기억에 남는 순간을 종합해 올해를 빛낸 주인공을 선정합니다.'
+  };
+
   const seedAwards = CATEGORY_SEED.map((c, i) => ({
     id: `demo-${c[0]}`, slug: c[0], name_ko: c[1], name_en: c[2], category_group: c[3],
-    sort_order: i + 1, description: '전평도르 선정위원회가 정한 기준에 따라 후보자를 심사하는 공식 시상 부문입니다.',
+    sort_order: i + 1, description: awardDescriptions[c[0]] || '전평도르의 한 해를 돌아보며 기억에 남는 활약과 순간을 기리는 시상 부문입니다.',
     is_active: true, voting_enabled: false, results_public: false
   }));
 
@@ -226,7 +247,7 @@
         <div class="container hero-layout">
           <div class="hero-copy">
             <div class="hero-kicker"><span></span> JEONPYEONG D'OR · 2026</div>
-            <h1>전평을 낮춘<br><em>인물과 순간.</em></h1>
+            <h1>올해를 만든<br><em>인물과 순간.</em></h1>
             <p class="hero-description">전자과 구성원이 직접 후보를 살펴보고 한 표를 남기는 연말 시상식, 전평도르입니다.</p>
             <div class="hero-actions"><a class="button button-dark" href="#voting" data-route="voting">투표하러 가기 <b>↗</b></a><a class="plain-link" href="#nominees" data-route="nominees">후보자 먼저 보기 <b>→</b></a></div>
             <div class="hero-facts"><div><strong>${String(awards.length).padStart(2,'0')}</strong><span>시상 부문</span></div><div><strong>${state.nominees.length}</strong><span>등록 후보자</span></div><div><strong>1회</strong><span>부문별 투표</span></div></div>
@@ -284,7 +305,7 @@
     const voted = selected && hasVoted(selected.id);
     const open = selected && awardOpen(selected);
     const sidebar = awards.map(a => `<button class="award-select ${selected?.id===a.id?'active':''}" data-select-award="${a.id}">${esc(a.name_ko)} <small>${hasVoted(a.id)?'완료':'›'}</small></button>`).join('');
-    return `${pageHero('2026 JEONPYEONG D’OR','투표하기','각 부문에서 한 명을 선택해 주세요. 제출한 표는 같은 부문에서 다시 변경할 수 없습니다.')}<section class="section"><div class="container"><div class="vote-layout"><aside class="vote-sidebar"><h3>SELECT A CATEGORY</h3><div class="vote-sidebar-list">${sidebar}</div></aside><div class="vote-content">${selected ? `<span class="eyebrow">${selected.voting_enabled ? (open?'VOTING OPEN':'VOTING CLOSED') : 'VOTING NOT OPEN'}</span><h2>${esc(selected.name_ko)}</h2><p>${esc(selected.description || '후보자를 선택하고 투표를 완료하세요.')}</p>${voted?'<div class="voted-banner">✓ 이 부문의 투표를 이미 완료했습니다. 소중한 한 표가 정상적으로 접수되었습니다.</div>':''}${!voted && !open?'<div class="empty-state" style="padding:20px;margin-bottom:15px"><strong>현재 투표할 수 없는 부문입니다.</strong><p>투표 시작 및 종료 일정은 선정위원회가 관리합니다.</p></div>':''}${candidates.length?`<div class="vote-candidate-grid">${candidates.map(n=>`<button class="vote-candidate" data-vote-nominee="${n.id}" data-award-id="${selected.id}" ${voted||!open?'disabled':''}><div class="nominee-photo">${n.photo_url?`<img src="${esc(n.photo_url)}" alt="">`:`<span class="nominee-placeholder">${esc((n.name||'?').slice(0,1))}</span>`}</div><div class="candidate-body"><strong>${esc(n.name)}</strong><span>${esc(n.description || n.alias || '공식 후보자')}</span></div></button>`).join('')}</div>`:`<div class="empty-state"><strong>등록된 후보자가 없습니다.</strong><p>후보자가 등록되면 투표할 수 있습니다.</p></div>`}` : '<div class="empty-state"><strong>시상 부문을 불러오지 못했습니다.</strong></div>'}</div></div></div></section>`;
+    return `${pageHero('2026 JEONPYEONG D’OR','투표하기','각 부문에서 한 명을 선택해 주세요. 제출한 표는 같은 부문에서 다시 변경할 수 없습니다.')}<section class="section"><div class="container"><div class="vote-layout"><aside class="vote-sidebar"><h3>SELECT A CATEGORY</h3><div class="vote-sidebar-list">${sidebar}</div></aside><div class="vote-content">${selected ? `<span class="eyebrow">${selected.voting_enabled ? (open?'VOTING OPEN':'VOTING CLOSED') : 'VOTING NOT OPEN'}</span><h2>${esc(selected.name_ko)}</h2><div class="award-description"><span class="eyebrow">ABOUT THIS AWARD</span><p>${esc(awardDescriptions[selected.slug] || selected.description || '후보자를 선택하고 투표를 완료하세요.')}</p></div>${voted?'<div class="voted-banner">✓ 이 부문의 투표를 이미 완료했습니다. 소중한 한 표가 정상적으로 접수되었습니다.</div>':''}${!voted && !open?'<div class="empty-state" style="padding:20px;margin-bottom:15px"><strong>현재 투표할 수 없는 부문입니다.</strong><p>투표 시작 및 종료 일정은 선정위원회가 관리합니다.</p></div>':''}${candidates.length?`<div class="vote-candidate-grid">${candidates.map(n=>`<button class="vote-candidate" data-vote-nominee="${n.id}" data-award-id="${selected.id}" ${voted||!open?'disabled':''}><div class="nominee-photo">${n.photo_url?`<img src="${esc(n.photo_url)}" alt="">`:`<span class="nominee-placeholder">${esc((n.name||'?').slice(0,1))}</span>`}</div><div class="candidate-body"><strong>${esc(n.name)}</strong><span>${esc(n.description || n.alias || '공식 후보자')}</span></div></button>`).join('')}</div>`:`<div class="empty-state"><strong>등록된 후보자가 없습니다.</strong><p>후보자가 등록되면 투표할 수 있습니다.</p></div>`}` : '<div class="empty-state"><strong>시상 부문을 불러오지 못했습니다.</strong></div>'}</div></div></div></section>`;
   }
 
   function renderRanking() {
