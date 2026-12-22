@@ -10,22 +10,13 @@
   };
 
   const CATEGORY_SEED = [
-    ['mother-less','Mother less상','Mother Less Award','PERSONAL'],
-    ['best-gay','Best Gay상','Best Gay Award','PERSONAL'],
-    ['top3-goa','올해 TOP3 GOA상','Top 3 GOA Award','PERFORMANCE'],
-    ['poty','Photo Of The Year(POTY)','Photo Of The Year','CREATIVE'],
-    ['bad-award','참 ㅈ같상','Special Recognition','SPECIAL'],
-    ['quit-game','진짜 넌 접어라 플레이상','Give Up The Game Award','PERFORMANCE'],
-    ['boji','Best Orator Judgement Icon(B·O·J·I)상','Best Orator Judgement Icon','PERSONAL'],
+    ['poty','Photo Of The Year','Photo Of The Year','CREATIVE'],
+    ['quit-game','진짜 넌 접어라상','Give Up The Game Award','PERFORMANCE'],
     ['black-cow','Best Black Cow상','Best Black Cow Award','PERSONAL'],
-    ['culture-visionary','CULTURE VISIONARY OF THE YEAR(다문화상)','Culture Visionary of the Year','CREATIVE'],
-    ['awardless','무관상','Awardless Award','SPECIAL'],
     ['best-couple','Best Couple상','Best Couple Award','PERSONAL'],
-    ['best-shooting','Best Shooting상','Best Shooting Award','PERFORMANCE'],
-    ['falling-down','Falling Down상','Falling Down Award','SPECIAL'],
     ['license-master','자격증 마스터상','Certification Master Award','PERFORMANCE'],
-    ['manhera','맨헤라상','Manhera Award','PERSONAL'],
-    ['best-sister','Best Sister','Best Sister Award','PERSONAL'],
+    ['circuit-master','회로 마스터상','Circuit Master Award','TECHNICAL'],
+    ['broken-circuit','고장난 회로상','Broken Circuit Award','SPECIAL'],
     ['grand-prize','대상','Grand Prize','SPECIAL']
   ];
 
@@ -36,23 +27,14 @@
   };
 
   const awardDescriptions = {
-    'mother-less': '어머니의 부재를 연상시키는 표현에서 출발한 상으로, 평소 행동이나 언행에서 유독 독특하고 기상천외한 모습을 보여준 인물에게 수여하는 상이다.',
-    'best-gay': '한 해 동안 남다른 친밀감과 독특한 행동, 주변 사람들을 놀라게 하는 관계성을 보여준 인물에게 수여하는 상이다.',
-    'top3-goa': '올해 가장 뛰어난 고아적인 활약을 보여준 세 명의 인물을 선정하는 상이다. 실력과 존재감, 전반적인 활약을 종합적으로 평가한다.',
-    'poty': '올해 촬영된 사진 중 가장 인상적이고 엽기적이며, 전평도르의 한 해를 대표할 만한 사진에 수여하는 상이다.',
-    'bad-award': '올해 가장 독보적이고 강렬한 비주얼로 주변 사람들에게 깊은 인상을 남긴 인물에게 수여하는 상이다. ',
-    'quit-game': '게임에서 기억에 남는 실수와 아쉬운 플레이를 보여준 인물을 위한 부문입니다. 결과보다 재미있는 장면과 웃음을 남긴 순간에 주목합니다.',
-    'boji': '말과 언변, 발언의 수위 및 선을 넘는 발언으로 독보적인 존재감을 보여준 인물에게 수여하는 상이다.',
-    'black-cow': '올해 가장 대표적인 흑우의 모습을 보여준 인물에게 수여하는 상이다.',
-    'culture-visionary': '새로운 유행과 놀이, 분위기를 만들며 전자과의 문화를 이끈 인물을 기리는 부문입니다. 주변에 신선한 영향을 주고 함께 즐길 거리를 만든 활약을 평가합니다.',
-    'awardless': '여러 부문에서 후보로 거론되거나 존재감을 보였지만 끝내 수상과 인연이 닿지 않은 인물을 위한 부문입니다. 아쉬움마저 올해의 이야기로 남깁니다.',
-    'best-couple': '함께할 때 가장 좋은 호흡과 케미를 보여준 두 사람을 선정하는 부문입니다. 우정과 팀워크, 자연스러운 호흡으로 기억에 남은 조합을 기립니다.',
-    'best-shooting': '사진이나 영상, 게임 등 자신이 활동한 분야에서 인상적인 한 장면을 만들어낸 인물을 위한 부문입니다. 타이밍과 정확도, 결과물의 임팩트를 기준으로 합니다.',
-    'falling-down': '올해 가장 극적이거나 예상 밖이었던 추락과 반전의 순간을 남긴 인물을 위한 부문입니다. 누구나 웃으며 돌아볼 수 있는 가벼운 에피소드와 회복 과정에 초점을 둡니다.',
-    'license-master': '자격증 취득과 시험 준비에 꾸준히 도전해 성과를 보여준 인물을 기리는 부문입니다. 노력과 끈기, 실제 취득 실적을 바탕으로 선정합니다.',
-    'manhera': '감정 표현과 리액션이 풍부하고 매 순간 드라마를 만들어낸 인물을 위한 유쾌한 부문입니다. 실제 정신건강 상태를 평가하거나 지칭하는 의미는 아닙니다.',
-    'best-sister': '주변 사람들을 살뜰히 챙기고 따뜻한 분위기를 만드는 데 기여한 인물을 선정하는 부문입니다. 배려와 친근함, 공동체에 보여준 긍정적인 영향을 기립니다.',
-    'grand-prize': '2026년 전평도르를 대표하는 최고의 영예입니다. 한 해 동안의 활약과 영향력, 기억에 남는 순간을 종합해 올해를 빛낸 주인공을 선정합니다.'
+    'poty': '한 해 동안 전평에서 가장 인상적인 사진을 선정하는 부문입니다.',
+    'quit-game': '게임에서 기억에 남는 실수와 아쉬운 플레이를 보여준 인물을 위한 부문입니다.',
+    'black-cow': '전평에서 가장 흑우다운 모습을 보여준 인물을 선정하는 부문입니다.',
+    'best-couple': '한 해 동안 가장 좋은 호흡과 케미를 보여준 두 사람을 선정하는 부문입니다.',
+    'license-master': '자격증 취득과 시험 준비에 꾸준히 도전해 성과를 보여준 인물을 기리는 부문입니다.',
+    'circuit-master': '전자회로 분야의 이해도와 실습 역량에서 두각을 나타낸 인물을 기리는 부문입니다.',
+    'broken-circuit': '독특하고 예측하기 어려운 행동이나 장면으로 전평에 강렬한 인상을 남긴 인물을 위한 특별 부문입니다.',
+    'grand-prize': '한 해 동안 전평을 대표할 만한 활약과 존재감을 보여준 최고의 인물에게 수여하는 대상입니다.'
   };
 
   const seedAwards = CATEGORY_SEED.map((c, i) => ({
@@ -278,7 +260,7 @@
 
   function renderAwards() {
     const awards = currentAwards().filter(a => a.is_active !== false);
-    return `${pageHero('2026 JEONPYEONG D’OR','시상 부문','올해 전평도르에서 진행하는 18개 부문입니다.')}<section class="section"><div class="container"><div class="award-grid">${awards.map(awardCard).join('')}</div><div class="disclaimer">각 부문의 후보자와 투표 가능 여부는 선정위원회가 관리합니다. 투표는 로그인한 계정으로 부문별 1회 참여할 수 있습니다.</div></div></section>`;
+    return `${pageHero('2026 JEONPYEONG D’OR','시상 부문','한 해 동안 전평을 빛낸 8개 시상 부문입니다.')}<section class="section"><div class="container"><div class="award-grid">${awards.map(awardCard).join('')}</div><div class="disclaimer">각 부문의 후보자와 투표 가능 여부는 선정위원회가 관리합니다. 투표는 로그인한 계정으로 부문별 1회 참여할 수 있습니다.</div></div></section>`;
   }
 
   function nomineeCard(n, showVote = false) {
