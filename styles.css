@@ -229,6 +229,10 @@ main { min-height: 66vh; }
 .nominee-card { min-width: 0; border: 1px solid var(--line); background: var(--white); }
 .nominee-photo { height: 220px; display: grid; place-items: center; overflow: hidden; background: #e6e3dc; color: #77746b; }
 .nominee-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* POTY: preserve the complete submitted photograph instead of cropping its edges. */
+.nominee-photo.poty-photo { height: 280px; padding: 10px; background: #f1efe9; }
+.nominee-photo.poty-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.vote-candidate .nominee-photo.poty-photo { height: 190px; padding: 8px; }
 .nominee-placeholder { color: #8b806a; font: 500 52px 'Noto Serif KR', serif; }
 .nominee-info { padding: 14px 15px 16px; }
 .nominee-info .eyebrow { color: #927b50; font-size: 8px; letter-spacing: .08em; }
@@ -429,6 +433,7 @@ main { min-height: 66vh; }
   .filter-chip { flex: 0 0 auto; }
   .nominee-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
   .nominee-photo { height: 160px; }
+  .nominee-photo.poty-photo { height: 220px; }
   .nominee-info { padding: 10px; }
   .nominee-info h3 { font-size: 12px; }
   .nominee-info p { font-size: 9px; }
@@ -537,6 +542,7 @@ img, video, canvas, svg { max-width: 100%; }
   .vote-candidate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
   .vote-candidate { min-width: 0; width: 100%; }
   .vote-candidate .nominee-photo { width: 100%; height: clamp(105px, 32vw, 165px); }
+  .vote-candidate .nominee-photo.poty-photo { height: clamp(150px, 48vw, 220px); }
   .candidate-body { min-width: 0; overflow-wrap: anywhere; }
   .site-footer { width: 100%; padding-left: 16px; padding-right: 16px; }
   .footer-inner { width: 100%; }
