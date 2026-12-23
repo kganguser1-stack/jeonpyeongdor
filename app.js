@@ -256,7 +256,7 @@
           </aside>
         </div>
       </section>
-      <section class="intro-line"><div class="container intro-line-inner"><p>한 해 동안의 이야기, <strong>열여덟 개의 시상 부문</strong>으로 정리합니다.</p><span>2026 · 전평도르 선정위원회</span></div></section>
+      <section class="intro-line"><div class="container intro-line-inner"><p>한 해 동안의 이야기, <strong>여덟 개의 시상 부문</strong>으로 정리합니다.</p><span>2026 · 전평도르 선정위원회</span></div></section>
       <section class="section home-awards"><div class="container"><div class="section-head"><div><span class="eyebrow">THE CATEGORIES</span><h2>올해의 시상 부문</h2><p>전평도르에서 진행하는 공식 시상 부문입니다.</p></div><a class="plain-link" href="#awards" data-route="awards">전체 부문 보기 <b>→</b></a></div><div class="award-grid">${awards.slice(0,6).map(awardCard).join('')}</div></div></section>
       <section class="vote-callout"><div class="container vote-callout-inner"><div><span class="eyebrow">TAKE PART</span><h2>후보자를 확인하고<br>직접 한 표를 남겨주세요.</h2><p>로그인한 회원은 각 시상 부문에 한 번씩 투표할 수 있습니다.</p></div><a class="button button-light" href="#voting" data-route="voting">투표 참여하기 <b>↗</b></a></div></section>
     `;
