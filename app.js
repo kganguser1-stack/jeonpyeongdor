@@ -208,7 +208,7 @@
   }
 
   function updateCountdown() {
-    const target = new Date('2026-12-28T00:00:00+09:00').getTime();
+    const target = new Date('2026-12-27T22:00:00+09:00').getTime();
     const remaining = Math.max(0, target - Date.now());
     const values = {
       days: Math.floor(remaining / 86400000),
@@ -241,7 +241,7 @@
             <div class="poster-seal"><span>J</span><i>✳</i><span>D</span></div>
             <div class="poster-title">JEON<br>PYEONG<br><em>D'OR</em></div>
             <div class="poster-countdown" aria-label="전평도르 시상식까지 남은 시간">
-              <div class="countdown-heading"><span>THE CEREMONY BEGINS IN</span><span>28 DEC 2026</span></div>
+              <div class="countdown-heading"><span>THE CEREMONY BEGINS IN</span><span>27 DEC 2026</span></div>
               <div class="countdown-units">
                 <div><strong data-countdown="days">09</strong><span>DAYS</span></div>
                 <b>:</b>
