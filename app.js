@@ -22,7 +22,7 @@
 
   const state = {
     route: 'home', user: null, isAdmin: false, isSuperAdmin: false, adminVotes: [], awards: [], nominees: [], votes: [], winners: [],
-    results: {}, selectedAward: null, nomineeFilter: 'all', authMode: 'login', editingNominee: null,
+    results: {}, selectedAward: null, nomineeFilter: 'all', editingNominee: null,
     client: null, configured: false, loading: false
   };
 
@@ -67,7 +67,9 @@
   async function init() {
     state.configured = !placeholderConfig() && !!window.supabase;
     if (state.configured) {
-      state.client = window.supabase.createClient(window.JD_CONFIG.SUPABASE_URL, window.JD_CONFIG.SUPABASE_ANON_KEY);
+      state.client = window.supabase.createClient(window.JD_CONFIG.SUPABASE_URL, window.JD_CONFIG.SUPABASE_ANON_KEY, {
+        auth: { flowType: 'pkce', autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+      });
       const { data: { session } } = await state.client.auth.getSession();
       state.user = session?.user || null;
       await refreshData();
@@ -139,8 +141,9 @@
         return;
       }
       if (event.target.closest('#menuToggle')) { $('#mainNav').classList.toggle('open'); return; }
-      const authTab = event.target.closest('[data-auth-tab]');
-      if (authTab) { setAuthMode(authTab.dataset.authTab); return; }
+      if (event.target.closest('#kakaoLoginButton')) { await signInWithKakao(); return; }
+      if (event.target.closest('#linkKakaoButton')) { await linkKakaoAccount(); return; }
+      if (event.target.closest('#legacyLoginToggle')) { $('#legacyLoginPanel').classList.toggle('hidden'); return; }
       const filter = event.target.closest('[data-filter]');
       if (filter) { state.nomineeFilter = filter.dataset.filter; render(); return; }
       const selectAward = event.target.closest('[data-select-award]');
@@ -162,7 +165,7 @@
     });
 
     document.addEventListener('submit', async event => {
-      if (event.target.id === 'authForm') { event.preventDefault(); await submitAuth(event.target); }
+      if (event.target.id === 'legacyLoginForm') { event.preventDefault(); await submitLegacyLogin(event.target); }
       if (event.target.id === 'nomineeForm') { event.preventDefault(); await saveNominee(event.target); }
       if (event.target.id === 'winnerForm') { event.preventDefault(); await saveWinner(event.target); }
     });
@@ -182,7 +185,8 @@
     const actions = $('#headerActions');
     if (state.user) {
       const display = state.user.user_metadata?.nickname || state.user.user_metadata?.full_name || state.user.email?.split('@')[0] || '회원';
-      actions.innerHTML = `<span class="text-button">${esc(display)}</span>${state.isAdmin ? '<button class="button button-outline button-small" data-route="admin">ADMIN</button>' : ''}<button class="button button-outline button-small" id="logoutButton">로그아웃</button><button class="button button-gold button-small" id="headerVote">투표 참여</button>`;
+      const hasKakao = (state.user.identities || []).some(identity => identity.provider === 'kakao');
+      actions.innerHTML = `<span class="text-button">${esc(display)}</span>${!hasKakao ? '<button class="button button-outline button-small" id="linkKakaoButton">카카오 연결</button>' : '<span class="auth-provider-badge">KAKAO</span>'}${state.isAdmin ? '<button class="button button-outline button-small" data-route="admin">ADMIN</button>' : ''}<button class="button button-outline button-small" id="logoutButton">로그아웃</button><button class="button button-gold button-small" id="headerVote">투표 참여</button>`;
     } else {
       actions.innerHTML = `<button class="text-button" id="openAuth">로그인</button><button class="button button-gold button-small" id="headerVote">투표 참여</button>`;
     }
@@ -312,47 +316,79 @@
     return `${pageHero('SELECTION COMMITTEE','관리자','후보자와 시상 부문, 투표 및 수상 기록을 관리합니다.')}<section class="section"><div class="container"><div class="admin-metrics"><div class="metric"><strong>${state.user? 'ONLINE':'—'}</strong><span>ADMIN SESSION</span></div><div class="metric"><strong>${currentAwards().length}</strong><span>AWARD CATEGORIES</span></div><div class="metric"><strong>${state.nominees.length}</strong><span>REGISTERED NOMINEES</span></div></div><div class="admin-grid"><section class="panel"><h3>후보자 ${nominee?'수정':'등록'}</h3><form id="nomineeForm" class="admin-form"><input type="hidden" name="nomineeId" value="${nominee?.id||''}"><label>시상 부문<select name="awardId" required>${awardOptions}</select></label><div class="two-col"><label>후보자 이름<input name="name" required maxlength="60" value="${esc(nominee?.name||'')}" placeholder="이름 또는 별명"></label><label>별칭 (선택)<input name="alias" maxlength="60" value="${esc(nominee?.alias||'')}" placeholder="별칭"></label></div><label>후보 소개<textarea name="description" maxlength="500" placeholder="후보 선정 사유 또는 소개">${esc(nominee?.description||'')}</textarea></label><label>프로필 사진<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="modal-actions"><button class="button button-gold" type="submit">${nominee?'수정 저장':'후보자 등록'}</button>${nominee?'<button class="button button-outline" type="button" id="cancelNomineeEdit">취소</button>':''}</div><p class="form-help">사진은 후보자의 동의를 받은 이미지를 사용하세요. 사진 파일은 Supabase Storage에 업로드됩니다.</p></form></section><section class="panel"><h3>투표 및 결과 설정</h3><div>${currentAwards().map(a=>`<div class="admin-award-row"><div><strong>${esc(a.name_ko)}</strong><small>${nomineesFor(a.id).length} nominees</small></div><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="voting_enabled" ${a.voting_enabled?'checked':''}> 투표</label><label style="display:flex;align-items:center;gap:10px;font-size:9px;color:#a59c8c"><input class="toggle" type="checkbox" data-award-toggle="${a.id}" data-field="results_public" ${a.results_public?'checked':''}> 결과</label></div>`).join('')}</div></section></div><section class="panel" style="margin-top:16px"><h3>등록된 후보자 관리</h3>${state.nominees.length?state.nominees.map(n=>`<div class="admin-candidate-row"><div><strong>${esc(n.name)}</strong><span>${esc(awardById(n.award_id)?.name_ko||'')} · ${n.is_active===false?'비공개':'공개'}</span></div><div class="tiny-actions"><button data-edit-nominee="${n.id}">수정</button>${n.is_active===false?'':`<button data-deactivate-nominee="${n.id}">비공개</button>`}</div></div>`).join(''):'<p style="font-size:11px;color:#8e887d">등록된 후보자가 없습니다.</p>'}</section><section class="panel" style="margin-top:16px"><h3>최종 수상자 등록</h3><form id="winnerForm" class="admin-form"><div class="admin-form two-col"><label>시즌<input name="season" type="number" min="2020" max="2100" value="2026" required></label><label>시상 부문<select name="awardId" required>${awardOptions}</select></label></div><label>수상자<select name="nomineeId" required><option value="">후보자 선택</option>${state.nominees.filter(n=>n.is_active!==false).map(n=>`<option value="${n.id}">${esc(awardById(n.award_id)?.name_ko||'')} · ${esc(n.name)}</option>`).join('')}</select></label><label>수상 기록 메모 (선택)<input name="note" maxlength="300" placeholder="수상 사유 또는 기록"></label><button class="button button-gold" type="submit">수상자 발표 등록</button><p class="form-help">같은 시즌·부문에 이미 수상자가 있으면 새 기록으로 교체됩니다.</p></form></section>${state.isSuperAdmin ? `<section class="panel super-admin-votes" style="margin-top:16px"><div class="super-admin-heading"><div><span class="eyebrow">SUPER ADMIN ONLY</span><h3>투표 기록 변경 및 취소</h3><p>최고 관리자만 회원의 투표를 수정하거나 취소할 수 있습니다. 모든 작업은 변경 이력에 기록됩니다.</p></div><strong>${state.adminVotes.length}건</strong></div>${state.adminVotes.length ? state.adminVotes.map(v=>`<div class="admin-vote-row"><div class="admin-vote-meta"><strong>${esc(v.voter_email || '이메일 정보 없음')}</strong><span>${esc(v.award_name)} · 현재 선택: ${esc(v.nominee_name)} · ${new Date(v.voted_at).toLocaleString('ko-KR')}</span></div><div class="admin-vote-actions"><select aria-label="변경할 후보자" id="newNominee-${v.vote_id}"><option value="">투표 취소</option>${state.nominees.filter(n=>n.award_id===v.award_id && n.is_active!==false).map(n=>`<option value="${n.id}" ${n.id===v.nominee_id?'selected':''}>${esc(n.name)}</option>`).join('')}</select><button class="button button-outline button-small" data-change-vote="${v.vote_id}" data-new-nominee="${v.nominee_id}">변경 적용</button><button class="button button-outline button-small danger-action" data-change-vote="${v.vote_id}" data-new-nominee="">취소 처리</button></div></div>`).join('') : '<p class="form-help">현재 등록된 투표가 없습니다.</p>'}</section>` : ''}<div class="disclaimer">일반 관리자에게는 투표 변경 기능이 표시되지 않습니다. 투표 변경·취소 권한은 데이터베이스에서도 최고 관리자(super_admin)로 제한됩니다.</div></div></section>`;
   }
 
-  function openAuth(mode = 'login') {
-    if (!state.configured) { notify('Supabase 연결 후 회원가입과 로그인을 사용할 수 있습니다.', true); return; }
-    setAuthMode(mode);
+  function openAuth() {
+    if (!state.configured) { notify('Supabase 연결 후 로그인을 사용할 수 있습니다.', true); return; }
+    $('#legacyLoginPanel').classList.add('hidden');
     $('#authDialog').showModal();
   }
 
-  function setAuthMode(mode) {
-    state.authMode = mode;
-    $$('#authDialog [data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===mode));
-    $('#nameField').classList.toggle('hidden', mode !== 'signup');
-    $('#authSubmit').textContent = mode === 'signup' ? '회원가입' : '로그인';
-    $('#authHelp').textContent = mode === 'signup' ? '가입 후 이메일 인증을 완료하면 투표에 참여할 수 있습니다.' : '계정으로 로그인한 뒤 부문별 투표에 참여할 수 있습니다.';
-    const pass = $('#authForm [name="password"]');
-    pass.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+  function getOAuthRedirectUrl() {
+    // GitHub Pages의 저장소 경로를 포함한 현재 페이지로 돌아오도록 설정합니다.
+    return window.location.origin + window.location.pathname;
   }
 
-  async function submitAuth(form) {
+  async function signInWithKakao() {
+    if (!state.client) return;
+    const button = $('#kakaoLoginButton');
+    if (button) { button.disabled = true; button.textContent = '카카오로 이동 중…'; }
+    try {
+      const { error } = await state.client.auth.signInWithOAuth({
+        provider: 'kakao',
+        options: { redirectTo: getOAuthRedirectUrl() }
+      });
+      if (error) throw error;
+    } catch (error) {
+      notify(`카카오 로그인에 실패했습니다: ${error.message || '알 수 없는 오류'}`, true);
+      if (button) { button.disabled = false; button.textContent = '카카오톡으로 로그인'; }
+    }
+  }
+
+  async function linkKakaoAccount() {
+    if (!state.client || !state.user) {
+      notify('기존 계정으로 먼저 로그인해 주세요.', true);
+      return;
+    }
+    const identities = state.user.identities || [];
+    if (identities.some(identity => identity.provider === 'kakao')) {
+      notify('이미 카카오 계정이 연결되어 있습니다.');
+      return;
+    }
+    const button = $('#linkKakaoButton');
+    if (button) { button.disabled = true; button.textContent = '연결 준비 중…'; }
+    try {
+      const { error } = await state.client.auth.linkIdentity({
+        provider: 'kakao',
+        options: { redirectTo: getOAuthRedirectUrl() }
+      });
+      if (error) throw error;
+    } catch (error) {
+      const message = error.message || '알 수 없는 오류';
+      if (/manual.*link|link.*disabled/i.test(message)) {
+        notify('Supabase에서 수동 Identity Linking을 활성화해야 합니다. 설정 안내를 확인해 주세요.', true);
+      } else {
+        notify(`카카오 계정 연결에 실패했습니다: ${message}`, true);
+      }
+      if (button) { button.disabled = false; button.textContent = '카카오 연결'; }
+    }
+  }
+
+  async function submitLegacyLogin(form) {
     if (!state.client) return;
     const fd = new FormData(form);
-    const email = String(fd.get('email')||'').trim();
-    const password = String(fd.get('password')||'');
-    const submit = $('#authSubmit');
+    const email = String(fd.get('email') || '').trim();
+    const password = String(fd.get('password') || '');
+    const submit = $('#legacyLoginSubmit');
     submit.disabled = true;
     try {
-      if (state.authMode === 'signup') {
-        const fullName = String(fd.get('fullName')||'').trim();
-        if (!fullName) throw new Error('이름을 입력하세요.');
-        const { data, error } = await state.client.auth.signUp({
-          email, password,
-          options: { data: { full_name: fullName, nickname: fullName }, emailRedirectTo: location.origin + location.pathname }
-        });
-        if (error) throw error;
-        if (data.session) { $('#authDialog').close(); notify('회원가입 및 로그인이 완료되었습니다.'); }
-        else { $('#authDialog').close(); notify('인증 메일을 보냈습니다. 이메일 인증을 완료한 뒤 로그인하세요.'); }
-      } else {
-        const { error } = await state.client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        $('#authDialog').close(); notify('로그인되었습니다.');
-      }
-    } catch (error) { notify(error.message || '인증 처리 중 오류가 발생했습니다.', true); }
-    finally { submit.disabled = false; }
+      const { error } = await state.client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      $('#authDialog').close();
+      notify('기존 계정으로 로그인되었습니다. 상단의 ‘카카오 연결’을 눌러 계정을 연결해 주세요.');
+    } catch (error) {
+      notify(error.message || '기존 계정 로그인에 실패했습니다.', true);
+    } finally {
+      submit.disabled = false;
+    }
   }
 
   function openVoteConfirm(awardId, nomineeId) {

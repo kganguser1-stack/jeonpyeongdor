@@ -563,3 +563,17 @@ img, video, canvas, svg { max-width: 100%; }
   .candidate-body span { font-size: 9px; }
   .footer-inner { gap: 14px; }
 }
+
+
+/* Kakao authentication */
+.kakao-auth-intro { display: grid; gap: 12px; text-align: center; }
+.kakao-auth-intro > p:first-child { margin: 0; color: var(--ink); font-size: 13px; }
+.kakao-login-button { min-height: 48px; border: 0; background: #FEE500; color: #191919; font-weight: 700; }
+.kakao-login-button:hover { background: #f5dc00; }
+.kakao-login-button:disabled { opacity: .65; cursor: wait; }
+.kakao-icon { display: inline-flex; width: 19px; height: 19px; margin-right: 7px; align-items: center; justify-content: center; border-radius: 50%; background: #191919; color: #FEE500; font-size: 9px; }
+.legacy-login-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; color: #99958b; font-size: 10px; }
+.legacy-login-divider::before, .legacy-login-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+.legacy-login-toggle { display: block; width: 100%; text-align: center; color: #77776f; font-size: 11px; }
+.legacy-login-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.auth-provider-badge { padding: 4px 7px; border-radius: 4px; background: #FEE500; color: #191919; font: 800 9px Manrope, sans-serif; letter-spacing: .04em; }
