@@ -231,7 +231,7 @@
         <div class="container hero-layout">
           <div class="hero-copy">
             <div class="hero-kicker"><span></span> JEONPYEONG D'OR · 2027</div>
-            <h1>올해를 빛낸 순간<br><em>그 영광의 주인공을 만나는 자리</em></h1>
+            <h1>올해를 빛낸 순간<br><em>전평도르</em></h1>
             <p class="hero-description">전자과 구성원이 직접 후보를 살펴보고 한 표를 남기는 연말 시상식, 전평도르입니다.</p>
             <div class="hero-actions"><a class="button button-dark" href="#voting" data-route="voting">투표하러 가기 <b>↗</b></a><a class="plain-link" href="#nominees" data-route="nominees">후보자 먼저 보기 <b>→</b></a></div>
             <div class="hero-facts"><div><strong>${String(awards.length).padStart(2,'0')}</strong><span>시상 부문</span></div><div><strong>${state.nominees.length}</strong><span>등록 후보자</span></div><div><strong>1회</strong><span>부문별 투표</span></div></div>
