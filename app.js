@@ -230,18 +230,18 @@
       <section class="hero">
         <div class="container hero-layout">
           <div class="hero-copy">
-            <div class="hero-kicker"><span></span> JEONPYEONG D'OR · 2026</div>
+            <div class="hero-kicker"><span></span> JEONPYEONG D'OR · 2027</div>
             <h1>올해를 빛낸 순간<br><em>그 영광의 주인공을 만나는 자리</em></h1>
             <p class="hero-description">전자과 구성원이 직접 후보를 살펴보고 한 표를 남기는 연말 시상식, 전평도르입니다.</p>
             <div class="hero-actions"><a class="button button-dark" href="#voting" data-route="voting">투표하러 가기 <b>↗</b></a><a class="plain-link" href="#nominees" data-route="nominees">후보자 먼저 보기 <b>→</b></a></div>
             <div class="hero-facts"><div><strong>${String(awards.length).padStart(2,'0')}</strong><span>시상 부문</span></div><div><strong>${state.nominees.length}</strong><span>등록 후보자</span></div><div><strong>1회</strong><span>부문별 투표</span></div></div>
           </div>
-          <aside class="hero-poster" aria-label="전평도르 2026 포스터">
-            <div class="poster-top"><span>THE ANNUAL AWARDS</span><span>VOL. 01 / 2026</span></div>
+          <aside class="hero-poster" aria-label="전평도르 2027 포스터">
+            <div class="poster-top"><span>THE ANNUAL AWARDS</span><span>VOL. 01 / 2027</span></div>
             <div class="poster-seal"><span>J</span><i>✳</i><span>D</span></div>
             <div class="poster-title">JEON<br>PYEONG<br><em>D'OR</em></div>
             <div class="poster-countdown" aria-label="전평도르 시상식까지 남은 시간">
-              <div class="countdown-heading"><span>THE CEREMONY BEGINS IN</span><span>27 DEC 2026</span></div>
+              <div class="countdown-heading"><span>THE CEREMONY BEGINS IN</span><span>27 DEC 2027</span></div>
               <div class="countdown-units">
                 <div><strong data-countdown="days">09</strong><span>DAYS</span></div>
                 <b>:</b>
@@ -252,11 +252,11 @@
                 <div><strong data-countdown="seconds">00</strong><span>SECONDS</span></div>
               </div>
             </div>
-            <div class="poster-bottom"><span>ELECTRONICS DEPARTMENT</span><span>2026</span></div>
+            <div class="poster-bottom"><span>ELECTRONICS DEPARTMENT</span><span>2027</span></div>
           </aside>
         </div>
       </section>
-      <section class="intro-line"><div class="container intro-line-inner"><p>한 해 동안의 이야기, <strong>여덟 개의 시상 부문</strong>으로 정리합니다.</p><span>2026 · 전평도르 선정위원회</span></div></section>
+      <section class="intro-line"><div class="container intro-line-inner"><p>한 해 동안의 이야기, <strong>여덟 개의 시상 부문</strong>으로 정리합니다.</p><span>2027 · 전평도르 선정위원회</span></div></section>
       <section class="section home-awards"><div class="container"><div class="section-head"><div><span class="eyebrow">THE CATEGORIES</span><h2>올해의 시상 부문</h2><p>전평도르에서 진행하는 공식 시상 부문입니다.</p></div><a class="plain-link" href="#awards" data-route="awards">전체 부문 보기 <b>→</b></a></div><div class="award-grid">${awards.slice(0,6).map(awardCard).join('')}</div></div></section>
       <section class="vote-callout"><div class="container vote-callout-inner"><div><span class="eyebrow">TAKE PART</span><h2>후보자를 확인하고<br>직접 한 표를 남겨주세요.</h2><p>로그인한 회원은 각 시상 부문에 한 번씩 투표할 수 있습니다.</p></div><a class="button button-light" href="#voting" data-route="voting">투표 참여하기 <b>↗</b></a></div></section>
     `;
@@ -264,7 +264,7 @@
 
   function renderAwards() {
     const awards = currentAwards().filter(a => a.is_active !== false);
-    return `${pageHero('2026 JEONPYEONG D’OR','시상 부문','한 해 동안 전평을 빛낸 8개 시상 부문입니다.')}<section class="section"><div class="container"><div class="award-grid">${awards.map(awardCard).join('')}</div><div class="disclaimer">각 부문의 후보자와 투표 가능 여부는 선정위원회가 관리합니다. 투표는 로그인한 계정으로 부문별 1회 참여할 수 있습니다.</div></div></section>`;
+    return `${pageHero('2027 JEONPYEONG D’OR','시상 부문','한 해 동안 전평을 빛낸 8개 시상 부문입니다.')}<section class="section"><div class="container"><div class="award-grid">${awards.map(awardCard).join('')}</div><div class="disclaimer">각 부문의 후보자와 투표 가능 여부는 선정위원회가 관리합니다. 투표는 로그인한 계정으로 부문별 1회 참여할 수 있습니다.</div></div></section>`;
   }
 
   function nomineeCard(n, showVote = false) {
@@ -277,25 +277,25 @@
     const awards = currentAwards().filter(a => a.is_active !== false);
     const chosen = state.nomineeFilter === 'all' ? state.nominees.filter(n => n.is_active !== false) : nomineesFor(state.nomineeFilter);
     const chips = `<button class="filter-chip ${state.nomineeFilter==='all'?'active':''}" data-filter="all">전체 후보자</button>` + awards.map(a => `<button class="filter-chip ${state.nomineeFilter===a.id?'active':''}" data-filter="${a.id}">${esc(a.name_ko)}</button>`).join('');
-    return `${pageHero('2026 JEONPYEONG D’OR','후보자','각 부문에 등록된 후보자와 소개를 확인할 수 있습니다.')}<section class="section"><div class="container"><div class="filters">${chips}</div>${chosen.length ? `<div class="nominee-grid">${chosen.map(n => nomineeCard(n)).join('')}</div>` : `<div class="empty-state"><strong>아직 등록된 후보자가 없습니다.</strong><p>선정위원회가 후보자를 등록하면 이곳에 공개됩니다.</p></div>`}</div></section>`;
+    return `${pageHero('2027 JEONPYEONG D’OR','후보자','각 부문에 등록된 후보자와 소개를 확인할 수 있습니다.')}<section class="section"><div class="container"><div class="filters">${chips}</div>${chosen.length ? `<div class="nominee-grid">${chosen.map(n => nomineeCard(n)).join('')}</div>` : `<div class="empty-state"><strong>아직 등록된 후보자가 없습니다.</strong><p>선정위원회가 후보자를 등록하면 이곳에 공개됩니다.</p></div>`}</div></section>`;
   }
 
   function renderVoting() {
     const awards = currentAwards().filter(a => a.is_active !== false);
-    if (!state.configured) return `${pageHero('2026 JEONPYEONG D’OR','투표하기','로그인한 회원은 각 부문에서 한 명의 후보자에게 투표할 수 있습니다.')}<section class="section"><div class="container"><div class="empty-state"><strong>투표 시스템 연결 전입니다.</strong><p>config.js에 Supabase URL과 publishable/anon key를 입력하고 SQL 설정을 완료하면 투표가 활성화됩니다.</p></div></div></section>`;
-    if (!state.user) return `${pageHero('2026 JEONPYEONG D’OR','투표하기','투표에 참여하려면 먼저 로그인해 주세요.')}<section class="section"><div class="container"><div class="empty-state"><strong>투표하려면 로그인이 필요합니다.</strong><p>계정당 부문별 1회 투표가 데이터베이스에서 확인됩니다.</p><button class="button button-gold" id="openAuth" style="margin-top:18px">로그인 / 회원가입</button></div></div></section>`;
+    if (!state.configured) return `${pageHero('2027 JEONPYEONG D’OR','투표하기','로그인한 회원은 각 부문에서 한 명의 후보자에게 투표할 수 있습니다.')}<section class="section"><div class="container"><div class="empty-state"><strong>투표 시스템 연결 전입니다.</strong><p>config.js에 Supabase URL과 publishable/anon key를 입력하고 SQL 설정을 완료하면 투표가 활성화됩니다.</p></div></div></section>`;
+    if (!state.user) return `${pageHero('2027 JEONPYEONG D’OR','투표하기','투표에 참여하려면 먼저 로그인해 주세요.')}<section class="section"><div class="container"><div class="empty-state"><strong>투표하려면 로그인이 필요합니다.</strong><p>계정당 부문별 1회 투표가 데이터베이스에서 확인됩니다.</p><button class="button button-gold" id="openAuth" style="margin-top:18px">로그인 / 회원가입</button></div></div></section>`;
     const selected = awardById(state.selectedAward) || awards[0];
     const candidates = selected ? nomineesFor(selected.id) : [];
     const voted = selected && hasVoted(selected.id);
     const open = selected && awardOpen(selected);
     const sidebar = awards.map(a => `<button class="award-select ${selected?.id===a.id?'active':''}" data-select-award="${a.id}">${esc(a.name_ko)} <small>${hasVoted(a.id)?'완료':'›'}</small></button>`).join('');
-    return `${pageHero('2026 JEONPYEONG D’OR','투표하기','각 부문에서 한 명을 선택해 주세요. 제출한 표는 같은 부문에서 다시 변경할 수 없습니다.')}<section class="section"><div class="container"><div class="vote-layout"><aside class="vote-sidebar"><h3>SELECT A CATEGORY</h3><div class="vote-sidebar-list">${sidebar}</div></aside><div class="vote-content">${selected ? `<span class="eyebrow">${selected.voting_enabled ? (open?'VOTING OPEN':'VOTING CLOSED') : 'VOTING NOT OPEN'}</span><h2>${esc(selected.name_ko)}</h2><div class="award-description"><span class="eyebrow">ABOUT THIS AWARD</span><p>${esc(awardDescriptions[selected.slug] || selected.description || '후보자를 선택하고 투표를 완료하세요.')}</p></div>${voted?'<div class="voted-banner">✓ 이 부문의 투표를 이미 완료했습니다. 소중한 한 표가 정상적으로 접수되었습니다.</div>':''}${!voted && !open?'<div class="empty-state" style="padding:20px;margin-bottom:15px"><strong>현재 투표할 수 없는 부문입니다.</strong><p>투표 시작 및 종료 일정은 선정위원회가 관리합니다.</p></div>':''}${candidates.length?`<div class="vote-candidate-grid">${candidates.map(n=>`<button class="vote-candidate" data-vote-nominee="${n.id}" data-award-id="${selected.id}" ${voted||!open?'disabled':''}><div class="nominee-photo ${selected.slug === 'poty' ? 'poty-photo' : ''}">${n.photo_url?`<img src="${esc(n.photo_url)}" alt="">`:`<span class="nominee-placeholder">${esc((n.name||'?').slice(0,1))}</span>`}</div><div class="candidate-body"><strong>${esc(n.name)}</strong><span>${esc(n.description || n.alias || '공식 후보자')}</span></div></button>`).join('')}</div>`:`<div class="empty-state"><strong>등록된 후보자가 없습니다.</strong><p>후보자가 등록되면 투표할 수 있습니다.</p></div>`}` : '<div class="empty-state"><strong>시상 부문을 불러오지 못했습니다.</strong></div>'}</div></div></div></section>`;
+    return `${pageHero('2027 JEONPYEONG D’OR','투표하기','각 부문에서 한 명을 선택해 주세요. 제출한 표는 같은 부문에서 다시 변경할 수 없습니다.')}<section class="section"><div class="container"><div class="vote-layout"><aside class="vote-sidebar"><h3>SELECT A CATEGORY</h3><div class="vote-sidebar-list">${sidebar}</div></aside><div class="vote-content">${selected ? `<span class="eyebrow">${selected.voting_enabled ? (open?'VOTING OPEN':'VOTING CLOSED') : 'VOTING NOT OPEN'}</span><h2>${esc(selected.name_ko)}</h2><div class="award-description"><span class="eyebrow">ABOUT THIS AWARD</span><p>${esc(awardDescriptions[selected.slug] || selected.description || '후보자를 선택하고 투표를 완료하세요.')}</p></div>${voted?'<div class="voted-banner">✓ 이 부문의 투표를 이미 완료했습니다. 소중한 한 표가 정상적으로 접수되었습니다.</div>':''}${!voted && !open?'<div class="empty-state" style="padding:20px;margin-bottom:15px"><strong>현재 투표할 수 없는 부문입니다.</strong><p>투표 시작 및 종료 일정은 선정위원회가 관리합니다.</p></div>':''}${candidates.length?`<div class="vote-candidate-grid">${candidates.map(n=>`<button class="vote-candidate" data-vote-nominee="${n.id}" data-award-id="${selected.id}" ${voted||!open?'disabled':''}><div class="nominee-photo ${selected.slug === 'poty' ? 'poty-photo' : ''}">${n.photo_url?`<img src="${esc(n.photo_url)}" alt="">`:`<span class="nominee-placeholder">${esc((n.name||'?').slice(0,1))}</span>`}</div><div class="candidate-body"><strong>${esc(n.name)}</strong><span>${esc(n.description || n.alias || '공식 후보자')}</span></div></button>`).join('')}</div>`:`<div class="empty-state"><strong>등록된 후보자가 없습니다.</strong><p>후보자가 등록되면 투표할 수 있습니다.</p></div>`}` : '<div class="empty-state"><strong>시상 부문을 불러오지 못했습니다.</strong></div>'}</div></div></div></section>`;
   }
 
   function renderRanking() {
     const awards = currentAwards().filter(a => a.is_active !== false);
-    if (!state.configured) return `${pageHero('2026 JEONPYEONG D’OR','투표 결과','투표 결과는 선정위원회가 공개한 부문에 한해 확인할 수 있습니다.')}<section class="section"><div class="container"><div class="empty-state"><strong>결과 시스템 연결 전입니다.</strong><p>데이터베이스 설정과 결과 공개가 필요합니다.</p></div></div></section>`;
-    return `${pageHero('2026 JEONPYEONG D’OR','투표 결과','공개된 부문별 득표 현황입니다.')}<section class="section"><div class="container">${awards.map(a=>{const rows=state.results[a.id]; if(!a.results_public) return `<div class="panel" style="margin-bottom:12px"><span class="eyebrow">RESULTS NOT YET PUBLISHED</span><h3 style="margin:8px 0 0">${esc(a.name_ko)}</h3><p style="font-size:10px;color:#928c81;margin-bottom:0">투표 결과는 선정위원회가 공개한 후 확인할 수 있습니다.</p></div>`; if(!rows) return ''; const max=Math.max(1,...rows.map(r=>Number(r.vote_count)||0)); return `<div class="panel" style="margin-bottom:14px"><span class="eyebrow">OFFICIAL RESULTS</span><h3 style="margin:8px 0 14px">${esc(a.name_ko)}</h3>${rows.length?`<div class="ranking-list">${rows.map((r,i)=>`<div class="ranking-item"><div class="rank-number">${String(i+1).padStart(2,'0')}</div><div class="rank-name"><strong>${esc(r.nominee_name)}</strong><span>${esc(r.alias || 'OFFICIAL NOMINEE')}</span></div><div class="rank-bar"><span style="width:${Math.round((Number(r.vote_count)||0)/max*100)}%"></span></div><div class="rank-count">${Number(r.vote_count)||0}표</div></div>`).join('')}</div>`:'<p style="color:#928c81;font-size:11px">아직 집계된 표가 없습니다.</p>'}</div>`;}).join('')}</div></section>`;
+    if (!state.configured) return `${pageHero('2027 JEONPYEONG D’OR','투표 결과','투표 결과는 선정위원회가 공개한 부문에 한해 확인할 수 있습니다.')}<section class="section"><div class="container"><div class="empty-state"><strong>결과 시스템 연결 전입니다.</strong><p>데이터베이스 설정과 결과 공개가 필요합니다.</p></div></div></section>`;
+    return `${pageHero('2027 JEONPYEONG D’OR','투표 결과','공개된 부문별 득표 현황입니다.')}<section class="section"><div class="container">${awards.map(a=>{const rows=state.results[a.id]; if(!a.results_public) return `<div class="panel" style="margin-bottom:12px"><span class="eyebrow">RESULTS NOT YET PUBLISHED</span><h3 style="margin:8px 0 0">${esc(a.name_ko)}</h3><p style="font-size:10px;color:#928c81;margin-bottom:0">투표 결과는 선정위원회가 공개한 후 확인할 수 있습니다.</p></div>`; if(!rows) return ''; const max=Math.max(1,...rows.map(r=>Number(r.vote_count)||0)); return `<div class="panel" style="margin-bottom:14px"><span class="eyebrow">OFFICIAL RESULTS</span><h3 style="margin:8px 0 14px">${esc(a.name_ko)}</h3>${rows.length?`<div class="ranking-list">${rows.map((r,i)=>`<div class="ranking-item"><div class="rank-number">${String(i+1).padStart(2,'0')}</div><div class="rank-name"><strong>${esc(r.nominee_name)}</strong><span>${esc(r.alias || 'OFFICIAL NOMINEE')}</span></div><div class="rank-bar"><span style="width:${Math.round((Number(r.vote_count)||0)/max*100)}%"></span></div><div class="rank-count">${Number(r.vote_count)||0}표</div></div>`).join('')}</div>`:'<p style="color:#928c81;font-size:11px">아직 집계된 표가 없습니다.</p>'}</div>`;}).join('')}</div></section>`;
   }
 
   function renderHistory() {
@@ -304,7 +304,7 @@
   }
 
   function renderAbout() {
-    return `${pageHero('ABOUT THE AWARD','전평도르 소개','전자과 구성원이 함께 만드는 연말 시상 프로젝트입니다.')}<section class="section"><div class="container about-grid"><article class="about-copy"><span class="eyebrow">OUR STORY</span><h2>THE GOLDEN AWARD<br>OF ELECTRONICS</h2><p>전평도르는 전자과 구성원이 한 해 동안 기억에 남은 인물과 순간을 돌아보는 자체 시상 프로젝트입니다. 후보자를 확인하고 부문별 투표에 참여할 수 있습니다.</p><p>후보자 등록, 투표, 결과 공개 및 수상자 기록은 전평도르 선정위원회가 관리합니다.</p></article><aside class="about-stat"><div><strong>18</strong><span>OFFICIAL CATEGORIES</span></div><div><strong>1</strong><span>VOTE PER CATEGORY</span></div><div><strong>2026</strong><span>INAUGURAL SEASON</span></div><div><strong>JD</strong><span>SELECTION COMMITTEE</span></div></aside></div></section>`;
+    return `${pageHero('ABOUT THE AWARD','전평도르 소개','전자과 구성원이 함께 만드는 연말 시상 프로젝트입니다.')}<section class="section"><div class="container about-grid"><article class="about-copy"><span class="eyebrow">OUR STORY</span><h2>THE GOLDEN AWARD<br>OF ELECTRONICS</h2><p>전평도르는 전자과 구성원이 한 해 동안 기억에 남은 인물과 순간을 돌아보는 자체 시상 프로젝트입니다. 후보자를 확인하고 부문별 투표에 참여할 수 있습니다.</p><p>후보자 등록, 투표, 결과 공개 및 수상자 기록은 전평도르 선정위원회가 관리합니다.</p></article><aside class="about-stat"><div><strong>18</strong><span>OFFICIAL CATEGORIES</span></div><div><strong>1</strong><span>VOTE PER CATEGORY</span></div><div><strong>2027</strong><span>INAUGURAL SEASON</span></div><div><strong>JD</strong><span>SELECTION COMMITTEE</span></div></aside></div></section>`;
   }
 
   function renderAdmin() {
